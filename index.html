@@ -33,9 +33,10 @@ pre{background:#0b1220;padding:14px;border-radius:12px;overflow:auto;color:#a5f3
 <body><div class="wrap">
 <p class="pill">🤖 sBotics · Nível iniciante · 60–90 min</p>
 <h1>Missão: Entrega no Ponto Verde</h1>
-<p>Um robô entregador precisa levar o pacote até o <b>ponto verde</b>, atravessando a faixa preta sem parar nela — e comemorar com luz e som! Complete o tutorial básico na <a href="https://wiki.sbotics.net/" target="_blank" rel="noopener">Wiki do sBotics</a> antes de começar.</p>
+<p>Desenhe o percurso da imagem abaixo (linha preta fechada, marca <b>verde</b> à esquerda e marca <b>vermelha</b> embaixo) e programe o robô seguidor de linha para: seguir a linha, <b>parar 10 segundos na marca verde</b>, continuar o percurso e <b>parar definitivamente na marca vermelha</b>. Complete o tutorial básico na <a href="https://wiki.sbotics.net/" target="_blank" rel="noopener">Wiki do sBotics</a> antes de começar.</p>
 
 <a href="simulador.html" style="display:block;text-align:center;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-weight:900;font-size:1.35rem;padding:20px;border-radius:16px;text-decoration:none;margin:18px 0;box-shadow:0 10px 28px rgba(239,68,68,.45)">🎮 ABRIR O SIMULADOR SEGUIDOR DE LINHA 🤖<br><span style="font-size:.95rem;font-weight:700">Monte o carrinho, programe com blocos e teste na pista — direto no navegador!</span></a>
+<div class="card"><h2>🗺️ O percurso para desenhar</h2><img src="percurso.jpg" alt="Percurso: linha preta fechada com marca verde à esquerda e marca vermelha embaixo, robô azul à direita" style="width:100%;border-radius:12px;background:#fff"><p class="mut">Desenhe este percurso no simulador (ou monte a pista no sBotics): linha preta fechada, faixa verde atravessando a linha à esquerda, faixa vermelha atravessando embaixo. O robô começa à direita, seguindo a linha.</p></div>
 <div class="card" id="cadastro">
 <h2>1️⃣ Cadastro do aluno</h2>
 <label>Seu nome completo</label><input id="nome" placeholder="Ex.: Maria Silva" autocomplete="name">
@@ -53,30 +54,30 @@ pre{background:#0b1220;padding:14px;border-radius:12px;overflow:auto;color:#a5f3
 <h3>🔧 Montagem (Oficina de Robôs)</h3>
 <p>Monte: controlador + 2 servomotores com rodas (<code>MotorEsquerdo</code>, <code>MotorDireito</code>) + sensor de cor na frente apontando para o chão (<code>SensorCor</code>) + LED (<code>Led</code>) + buzzer (<code>Buzzer</code>). Confira os nomes no painel <b>Robôs</b>: o código chama cada componente <b>pelo nome</b>.</p>
 
-<div class="fase" data-f="1"><h3>Fase 1 — Acorda, robô! 🏃</h3>
-<p>Ande para a frente por 2 segundos e pare. Lembre: <b>todo motor inicia travado</b> — destrave antes de mover! Velocidades de -500 a 500; comece com 100.</p>
-<label><input type="checkbox" class="chk"> Fiz a Fase 1: o robô andou e parou</label></div>
+<div class="fase" data-f="1"><h3>Fase 1 — Desenhar o percurso ✏️</h3>
+<p>Desenhe/monte o percurso da imagem: linha preta fechada, marca verde à esquerda e marca vermelha embaixo, com o robô na posição inicial à direita. No simulador, use o editor de pista; no sBotics, monte a arena equivalente.</p>
+<label><input type="checkbox" class="chk"> Fiz a Fase 1: desenhei o percurso com as marcas verde e vermelha</label></div>
 
-<div class="fase" data-f="2"><h3>Fase 2 — Olhos abertos 👀</h3>
-<p>Ande devagar e, ao ler <b>preto</b> com <code>Cor("SensorCor")</code>, pare e escreva <code>EscreverLinha("Faixa preta!")</code>. Use <code>se</code> dentro de <code>enquanto(verdadeiro)</code> com <code>Esperar(100)</code>.</p>
-<label><input type="checkbox" class="chk"> Fiz a Fase 2: detectou o preto e escreveu no console</label></div>
+<div class="fase" data-f="2"><h3>Fase 2 — Seguir a linha 🛤️</h3>
+<p>Programe o robô para seguir a linha preta usando os sensores de cor: se o sensor sair da linha, corrija virando para o lado certo. Lembre: <b>todo motor inicia travado</b> — destrave antes de mover! Use <code>enquanto(verdadeiro)</code> com <code>Esperar(100)</code>.</p>
+<label><input type="checkbox" class="chk"> Fiz a Fase 2: o robô segue a linha preta sem sair do percurso</label></div>
 
-<div class="fase" data-f="3"><h3>Fase 3 — Travessia 🌉</h3>
-<p>Atravesse a faixa preta <b>sem parar</b> e pare somente no <b>verde</b>: se ler verde, motores em 0; senão, continua andando.</p>
-<label><input type="checkbox" class="chk"> Fiz a Fase 3: atravessou o preto e parou no verde</label></div>
+<div class="fase" data-f="3"><h3>Fase 3 — Parada de 10 segundos no verde 🟢⏱️</h3>
+<p>Ao detectar a marca <b>verde</b>, pare os motores, espere <b>10 segundos</b> (acenda o LED verde durante a parada) e depois <b>continue</b> seguindo a linha. Cuidado para não parar de novo na mesma marca ao retomar.</p>
+<label><input type="checkbox" class="chk"> Fiz a Fase 3: parou 10 segundos no verde e continuou</label></div>
 
-<div class="fase" data-f="4"><h3>Fase 4 — Comemoração 🎉</h3>
-<p>Ao parar no verde: acenda o LED, toque o buzzer e mostre <code>Entrega concluída!</code> no console.</p>
-<label><input type="checkbox" class="chk"> Fiz a Fase 4: LED + buzzer + mensagem</label></div>
+<div class="fase" data-f="4"><h3>Fase 4 — Parada definitiva no vermelho 🔴🏁</h3>
+<p>Ao detectar a marca <b>vermelha</b>, pare <b>definitivamente</b>: motores em 0, LED vermelho/buzzer de chegada e <code>EscreverLinha("Percurso concluído!")</code>. O robô não pode retomar depois do vermelho.</p>
+<label><input type="checkbox" class="chk"> Fiz a Fase 4: parou definitivamente no vermelho</label></div>
 
 <h3>⭐ Bônus (opcional)</h3>
-<label style="display:flex;gap:10px;font-weight:500"><input type="checkbox" id="bonus" style="width:22px;height:22px;accent-color:var(--acc)"> Fiz um bônus: voltinha de comemoração, Caneta 3D ou ré no vermelho</label>
+<label style="display:flex;gap:10px;font-weight:500"><input type="checkbox" id="bonus" style="width:22px;height:22px;accent-color:var(--acc)"> Fiz um bônus: cronômetro da parada no verde, Caneta 3D desenhando o caminho ou volta completa sem sair da linha</label>
 
 <h2 style="margin-top:28px">3️⃣ Quiz rápido</h2>
 <div class="q" data-ok="1"><p><b>Q1.</b> Por que o robô não anda se esquecermos um comando no início?</p>
 <button>Porque a câmera está longe</button><button>Porque todo motor inicia travado — precisa destravar</button><button>Porque o sensor está desligado</button></div>
-<div class="q" data-ok="2"><p><b>Q2.</b> Para o robô parar só no verde e atravessar o preto, a decisão é:</p>
-<button>Se ler preto, para; senão anda</button><button>Para em qualquer cor</button><button>Se ler verde, para; senão anda</button></div>
+<div class="q" data-ok="2"><p><b>Q2.</b> Na marca verde, o robô deve:</p>
+<button>Parar definitivamente</button><button>Ignorar e seguir direto</button><button>Parar 10 segundos e continuar</button></div>
 <div class="q" data-ok="0"><p><b>Q3.</b> Como o código chama o sensor de cor?</p>
 <button>Pelo nome dado na montagem, ex.: Cor("SensorCor")</button><button>Pelo número da porta</button><button>Não precisa chamar</button></div>
 <p class="mut">Acertos: <span id="acertos">0</span>/3</p>
@@ -95,20 +96,28 @@ pre{background:#0b1220;padding:14px;border-radius:12px;overflow:auto;color:#a5f3
 
 <div class="card"><h2>👩‍🏫 Para o professor</h2>
 <p class="mut">O cadastro e o progresso ficam salvos neste aparelho. Ao finalizar, o aluno gera um código de conclusão e envia o resultado (copiar/WhatsApp) — é assim que você sabe quem fez. Gabarito rEduc e checklist completos na atividade impressa.</p>
-<details><summary>Ver gabarito (Fase 3)</summary><pre>DestravarMotor("MotorEsquerdo")
+<details><summary>Ver gabarito (lógica das marcas)</summary><pre>DestravarMotor("MotorEsquerdo")
 DestravarMotor("MotorDireito")
 enquanto(verdadeiro) farei {
-    se (Cor("SensorCor") == "VERDE") {
+    se (Cor("SensorCor") == "VERMELHO") {
+        Motor("MotorEsquerdo", 0)
+        Motor("MotorDireito", 0)
+        EscreverLinha("Percurso concluído!")
+        // parada definitiva: sair do loop / travar motores
+    } senao se (Cor("SensorCor") == "VERDE") {
         Motor("MotorEsquerdo", 0)
         Motor("MotorDireito", 0)
         LigarLed("Led", "VERDE")
-        EscreverLinha("Entrega concluída!")
-    } senao {
+        Esperar(10000)   // 10 segundos parado
+        // avança um pouco para sair da marca e não parar de novo
         Motor("MotorEsquerdo", 100)
         Motor("MotorDireito", 100)
+        Esperar(500)
+    } senao {
+        // lógica de seguir a linha preta com os sensores
     }
     Esperar(100)
-}</pre><p class="mut">Ajuste nomes de comandos/cores à versão instalada (tabela em Componentes, na Wiki).</p></details>
+}</pre><p class="mut">Ajuste nomes de comandos/cores à versão instalada (tabela em Componentes, na Wiki) e combine com a lógica seguidora de linha da Fase 2.</p></details>
 </div>
 </div>
 <script>

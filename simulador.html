@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oficina Seguidor de Linha</title>
+<meta name="claude:search" content="Simulador 2D de robô seguidor de linha inspirado no sBotics. A pessoa monta o carrinho, programa com blocos, vê o código rEduc gerado, testa em três pistas prontas e desenha a própria pista.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8edf2;--card:#fff;--ink:#17233b;--mov:#1f6fd6;--se:#b25e00;--esp:#6b4bc4;--go:#14804a;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101827;--card:#1b263b;--ink:#eaf0fa}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101827;--card:#1b263b;--ink:#eaf0fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px 'Baloo 2',system-ui,sans-serif}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;padding:14px;max-width:1200px;margin:auto}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 6px}
+section{background:var(--card);border-radius:12px;padding:12px;margin-bottom:14px}
+canvas{width:100%;border-radius:8px;display:block}
+button,select,input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:2px solid #8793a8;border-radius:8px;padding:3px 8px}
+button{cursor:pointer}#run{background:var(--go);border-color:var(--go);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.b{border-radius:9px;padding:6px 8px;margin:6px 0;color:#fff;background:var(--mov)}
+.b.se{background:var(--se)}.b.esperar{background:var(--esp)}
+.b select,.b input,.b button{background:#fff;color:#17233b;border:0}
+.b input{width:72px}
+.in{background:var(--card);color:var(--ink);border-radius:7px;padding:4px 8px;margin:4px 0 4px 10px;min-height:36px}
+pre{overflow:auto;background:#17233b;color:#d7e6ff;padding:10px;border-radius:8px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<div>
+<section>
+<h1>Oficina Seguidor de Linha</h1>
+<div class="row">
+<button id="run">Executar</button><button id="reset">Reiniciar</button>
+<label>Pista <select id="track"><option value="0">Oval</option><option value="1">Curvas</option><option value="2">Desafio com chegada</option><option value="3">Minha pista</option></select></label>
+<button id="edit" aria-pressed="false">Editar pista</button>
+</div>
+<canvas id="cv" width="600" height="420" aria-label="Pista com o robô"></canvas>
+<div class="row" id="tools" hidden>
+<label>Desenhar <select id="tool"><option value="linha">Linha preta</option><option value="ret">Retângulo</option><option value="circ">Círculo</option><option value="verde">Marca verde</option><option value="verm">Chegada vermelha</option><option value="apaga">Borracha</option><option value="ini">Largada do robô (arraste para apontar)</option></select></label>
+<button id="blank">Pista em branco</button>
+<small>Para partir de um modelo, escolha a pista e desenhe por cima. A mudança vira “Minha pista” e substitui a anterior.</small>
+</div>
+<div class="row" id="read" aria-live="polite"></div>
+</section>
+<section>
+<h2>Monte seu robô</h2>
+<div class="row"><label>Sensores de cor <select id="n"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Cor do chassi <input type="color" id="cor" value="#1f6fd6"></label></div>
+<div class="row"><label>Distância entre sensores <input type="range" id="gap" min="10" max="34" value="28"></label></div>
+<div class="row"><label>Sensores à frente <input type="range" id="fw" min="12" max="48" value="28"></label></div>
+<div class="row"><label>Largura entre rodas <input type="range" id="w" min="28" max="64" value="40"></label></div>
+<div class="row"><label>Sensibilidade do sensor: menos <input type="range" id="sens" min="20" max="80" value="55" style="direction:rtl"> mais</label></div>
+<small>Com menos sensibilidade, o sensor só reage quando uma parte maior dele está sobre a cor.</small><br>
+<small>O sensor 1 é o da direita do robô. Os números crescem para a esquerda.</small>
+</section>
+</div>
+<div>
+<section>
+<h2>Programa em blocos</h2>
+<small>Tudo aqui dentro se repete para sempre.</small>
+<div id="prog"></div>
+<div class="row"><button id="demo">Carregar exemplo</button><button id="clear">Limpar blocos</button></div>
+</section>
+<section><h2>Código rEduc</h2><pre id="code"></pre></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), cv=$('cv'), g=cv.getContext('2d');
+const map=document.createElement('canvas');map.width=600;map.height=420;const m=map.getContext('2d',{willReadFrequently:true});
+const CORES=['PRETO','BRANCO','VERDE','VERMELHO'];
+const se=(s,c,a,b)=>({t:'se',s,c,e:false,s2:2,c2:'PRETO',a,b});
+const mv=(t,v)=>({t,v});
+const demo=()=>[se(1,'PRETO',[mv('direita',120)],[se(2,'PRETO',[mv('esquerda',120)],[mv('frente',100)])])];
+let prog=demo(), bot, gen=null, running=false;
+let mine=null, ini={x:80,y:210,a:-Math.PI/2}, last=null;
+try{mine=localStorage.getItem('pista');ini=JSON.parse(localStorage.getItem('largada'))||ini}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('prog'));if(Array.isArray(s))prog=s}catch(e){}
+
+function drawMap(){
+  const k=+$('track').value;
+  m.fillStyle='#fff';m.fillRect(0,0,600,420);
+  if(k==3){if(mine){const i=new Image();i.onload=()=>{if($('track').value=='3')m.drawImage(i,0,0)};i.src=mine}return}
+  m.lineCap='butt';
+  m.strokeStyle='#111';m.lineWidth=18;m.lineJoin='round';m.beginPath();
+  if(k==0)m.roundRect(80,70,440,280,130);
+  else{
+    for(let i=0;i<=200;i++){
+      const a=i/200*Math.PI*2, r=1+(k==1?.16*Math.sin(3*a):.1*Math.sin(4*a));
+      const x=300+220*r*Math.cos(a), y=210+145*r*Math.sin(a);
+      i?m.lineTo(x,y):m.moveTo(x,y);
+    }
+  }
+  m.stroke();
+  if(k==2){
+    m.fillStyle='#0a9d4a';m.fillRect(290,44,20,20);
+    m.fillStyle='#d92d20';m.fillRect(70,190,35,40);
+  }
+}
+function start(){
+  const k=+$('track').value;
+  bot=k==0?{x:300,y:350,a:Math.PI}:{x:520,y:210,a:Math.PI/2};
+  if(k==0)bot.x=330;
+  if(k==3)bot={...ini};
+  Object.assign(bot,{l:0,r:0,t:0,log:''});gen=null;
+}
+function sensors(){
+  const n=+$('n').value,gap=+$('gap').value,f=+$('fw').value,c=Math.cos(bot.a),s=Math.sin(bot.a);
+  return Array.from({length:n},(_,i)=>{const o=((n-1)/2-i)*gap;return{x:bot.x+c*f-s*o,y:bot.y+s*f+c*o}});
+}
+function cor(i){
+  const p=sensors()[i-1];if(!p)return'BRANCO';
+  const d=m.getImageData((p.x|0)-5,(p.y|0)-5,11,11).data;
+  let pre=0,ver=0,verm=0,tot=0;
+  for(let j=0;j<121;j++){
+    if(Math.hypot(j%11-5,(j/11|0)-5)>5.5)continue;
+    tot++;
+    const r=d[j*4],gr=d[j*4+1],b=d[j*4+2],al=d[j*4+3];
+    if(!al)continue;
+    if(r<100&&gr<100&&b<100)pre++;
+    else if(gr>120&&r<120)ver++;
+    else if(r>150&&gr<120)verm++;
+  }
+  const min=tot*$('sens').value/100;
+  return pre>=min?'PRETO':ver>=min?'VERDE':verm>=min?'VERMELHO':'BRANCO';
+}
+function* exec(list){
+  for(const b of list){
+    if(b.t=='se'){
+      const ok=cor(b.s)==b.c&&(!b.e||cor(b.s2)==b.c2);
+      yield* exec(ok?b.a:b.b);
+    }else if(b.t=='esperar'){
+      for(let i=0;i<Math.min(b.v,10000)*.06;i++)yield;
+    }else{
+      const v=Math.max(-500,Math.min(500,b.v||0));
+      [bot.l,bot.r]={frente:[v,v],tras:[-v,-v],direita:[v,-v],esquerda:[-v,v],parar:[0,0]}[b.t];
+    }
+  }
+}
+function* loop(){while(true){yield* exec(prog);yield}}
+function step(){
+  gen=gen||loop();gen.next();
+  const vl=bot.l*.6/60,vr=bot.r*.6/60;
+  bot.a+=(vl-vr)/+$('w').value;
+  bot.x+=Math.cos(bot.a)*(vl+vr)/2;bot.y+=Math.sin(bot.a)*(vl+vr)/2;
+  bot.t+=1/60;
+  if(bot.x<0||bot.x>600||bot.y<0||bot.y>420){stop();bot.log='O robô saiu da pista. Toque em Reiniciar.'}
+}
+function stop(){running=false;$('run').textContent='Executar'}
+function draw(){
+  g.drawImage(map,0,0);
+  const w=+$('w').value,f=+$('fw').value;
+  g.save();g.translate(bot.x,bot.y);g.rotate(bot.a);
+  g.fillStyle='#333';g.fillRect(-14,-w/2-5,24,9);g.fillRect(-14,w/2-4,24,9);
+  g.fillStyle=$('cor').value;g.globalAlpha=.9;g.fillRect(-18,-w/2+4,36,w-8);
+  g.fillRect(12,-3,f-12,6);g.globalAlpha=1;
+  g.fillStyle='#fff';g.beginPath();g.moveTo(12,0);g.lineTo(-4,-8);g.lineTo(-4,8);g.fill();
+  g.restore();
+  sensors().forEach((p,i)=>{g.fillStyle='#ffc928';g.beginPath();g.arc(p.x,p.y,6,0,7);g.fill();g.fillStyle='#000';g.font='bold 9px sans-serif';g.fillText(i+1,p.x-2.5,p.y+3)});
+  $('read').textContent=sensors().map((_,i)=>`cor(${i+1}): ${cor(i+1)}`).join(' | ')+` | tempo: ${bot.t.toFixed(1)} s ${bot.log}`;
+}
+function frame(){if(running)step();draw();requestAnimationFrame(frame)}
+
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function sel(opts,val,on){const s=el('select',{},...opts.map(o=>el('option',{value:o,textContent:o})));s.value=val;s.onchange=()=>{on(s.value);changed()};return s}
+function list(arr){
+  const box=el('div',{className:'in'});
+  arr.forEach((b,i)=>{
+    const d=el('div',{className:'b '+b.t});
+    const del=el('button',{textContent:'✕',title:'Remover bloco',onclick(){arr.splice(i,1);changed(true)}});
+    const up=el('button',{textContent:'↑',title:'Subir bloco',disabled:!i,onclick(){arr.splice(i-1,2,arr[i],arr[i-1]);changed(true)}});
+    if(b.t=='se'){
+      const sn=()=>Array.from({length:+$('n').value},(_,j)=>j+1);
+      d.append('se cor(',sel(sn(),b.s,v=>b.s=+v),') == ',sel(CORES,b.c,v=>b.c=v));
+      if(b.e)d.append(' e cor(',sel(sn(),b.s2,v=>b.s2=+v),') == ',sel(CORES,b.c2,v=>b.c2=v));
+      d.append(' ',el('button',{textContent:b.e?'tirar "e"':'+ "e"',onclick(){b.e=!b.e;changed(true)}}),' ',up,' ',del,list(b.a),'senão',list(b.b));
+    }else{
+      d.append(b.t+' ');
+      if(b.t!='parar'){const n=el('input',{type:'number',value:b.v,step:10});n.oninput=()=>{b.v=+n.value;changed()};d.append(n,b.t=='esperar'?' ms ':' ')}
+      d.append(up,' ',del);
+    }
+    box.append(d);
+  });
+  const add=sel(['+ adicionar bloco','se / senão','frente','tras','direita','esquerda','parar','esperar'],'+ adicionar bloco',()=>{});
+  add.onchange=()=>{const v=add.value;arr.push(v=='se / senão'?se(1,'PRETO',[],[]):mv(v,v=='esperar'?500:100));changed(true)};
+  box.append(add);return box;
+}
+function code(arr,p){
+  return arr.map(b=>{
+    if(b.t=='se'){
+      const c=`cor(${b.s}) == "${b.c}"`+(b.e?` e cor(${b.s2}) == "${b.c2}"`:'');
+      return `${p}se (${c}) entao {\n${code(b.a,p+'  ')}${p}}`+(b.b.length?` senao {\n${code(b.b,p+'  ')}${p}}`:'')+'\n';
+    }
+    return `${p}${b.t}(${b.t=='parar'?'':b.v})\n`;
+  }).join('');
+}
+function changed(redraw){
+  if(redraw){$('prog').replaceChildren(list(prog))}
+  $('code').textContent=`inicio\n  enquanto (verdadeiro) farei {\n${code(prog,'    ')}  }\nfim`;
+  gen=null;bot.l=bot.r=0;
+  try{localStorage.setItem('prog',JSON.stringify(prog))}catch(e){}
+}
+$('run').onclick=()=>{running=!running;$('run').textContent=running?'Pausar':'Executar';bot.log=''};
+$('reset').onclick=()=>{stop();start()};
+$('track').onchange=()=>{stop();drawMap();start()};
+$('n').onchange=()=>changed(true);
+$('demo').onclick=()=>{prog=demo();changed(true)};
+$('clear').onclick=()=>{prog=[];changed(true)};
+let editing=false, snap=null;
+function keep(){
+  mine=map.toDataURL();$('track').value='3';
+  try{localStorage.setItem('pista',mine);localStorage.setItem('largada',JSON.stringify(ini))}catch(e){}
+}
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*420/r.height}};
+function paint(a,b){
+  const t=$('tool').value;
+  if(t=='verde'||t=='verm'){m.fillStyle=t=='verde'?'#0a9d4a':'#d92d20';m.fillRect(b.x-11,b.y-11,22,22);return}
+  m.strokeStyle=t=='apaga'?'#fff':'#111';m.lineWidth=t=='apaga'?36:18;m.lineCap='round';
+  m.beginPath();
+  if(t=='ret'){
+    const w=Math.abs(b.x-a.x),h=Math.abs(b.y-a.y);
+    if(w+h<8)return;
+    m.roundRect(Math.min(a.x,b.x),Math.min(a.y,b.y),w,h,Math.min(30,w/2,h/2));
+  }else if(t=='circ'){
+    const r=Math.hypot(b.x-a.x,b.y-a.y);
+    if(r<8)return;
+    m.arc(a.x,a.y,r,0,Math.PI*2);
+  }else{m.moveTo(a.x,a.y);m.lineTo(b.x,b.y)}
+  m.stroke();
+}
+cv.onpointerdown=e=>{
+  if(!editing)return;
+  cv.setPointerCapture(e.pointerId);last=pos(e);snap=m.getImageData(0,0,600,420);
+  if($('tool').value=='ini'){ini={...last,a:ini.a};bot={...ini,l:0,r:0,t:0,log:''}}else paint(last,last);
+};
+cv.onpointermove=e=>{
+  if(!last)return;
+  const p=pos(e);
+  if($('tool').value=='ini'){
+    if(Math.hypot(p.x-last.x,p.y-last.y)>8){ini.a=Math.atan2(p.y-last.y,p.x-last.x);bot.a=ini.a}
+  }else if(['ret','circ'].includes($('tool').value)){m.putImageData(snap,0,0);paint(last,p)}
+  else{paint(last,p);last=p}
+};
+cv.onpointerup=cv.onpointercancel=()=>{
+  if(!last)return;
+  last=null;
+  if($('tool').value!='ini'&&$('track').value!='3')ini={x:bot.x,y:bot.y,a:bot.a};
+  keep();
+};
+function setEdit(on){
+  editing=on;$('tools').hidden=!on;cv.style.touchAction=on?'none':'auto';
+  $('edit').textContent=on?'Concluir edição':'Editar pista';$('edit').setAttribute('aria-pressed',on);
+  stop();start();
+}
+$('edit').onclick=()=>setEdit(!editing);
+$('run').addEventListener('click',()=>{if(editing){const r=running;setEdit(false);if(r)$('run').click()}});
+$('blank').onclick=()=>{m.fillStyle='#fff';m.fillRect(0,0,600,420);keep();start()};
+drawMap();start();changed(true);frame();
+</script>
+</body>
+</html>

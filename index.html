@@ -166,7 +166,7 @@ function resultado(){return `🏆 Desafio sBotics concluído!\nAluno: ${aluno.no
 function mostrarCert(){$('cert').style.display='block';
  $('certTxt').textContent=`Parabéns, ${aluno.nome} (${aluno.turma})! Você completou as 4 fases e acertou ${acertos()}/3 no quiz${estado.bonus?', com bônus':''}.`;
  $('codigo').textContent=codigo();$('cert').scrollIntoView({behavior:'smooth'});}
-$('btnFim').onclick=()=>{estado.fim=new Date().toISOString();salvar();mostrarCert();};
+$('btnFim').onclick=async()=>{estado.fim=new Date().toISOString();salvar();$('btnFim').disabled=true;$('btnFim').textContent='Enviando ao professor…';const ok=await enviarSupabase();estado.enviadoSupabase=ok;salvar();mostrarCert();if(!ok)alert('Não consegui enviar automaticamente ao professor. Use o botão Copiar resultado e envie manualmente.');};
 $('btnCopiar').onclick=async()=>{try{await navigator.clipboard.writeText(resultado());$('msgCopiar').textContent='Resultado copiado! Cole e envie ao professor.';}catch(e){$('msgCopiar').textContent=resultado();}};
 $('btnWhats').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(resultado()),'_blank');
 if(aluno) mostrarMissao();

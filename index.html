@@ -14,7 +14,7 @@
 h1{font-size:1.9rem;margin:.2em 0}h2{margin-top:0;color:var(--acc2)}
 .card{background:var(--card);border:1px solid #334155;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 label{display:block;margin:12px 0 4px;font-weight:600}
-input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0b1220;color:var(--ink);font-size:1rem}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0b1220;color:var(--ink);font-size:1rem}
 button{background:var(--acc);color:#052e16;border:0;padding:13px 20px;border-radius:12px;font-weight:800;font-size:1rem;cursor:pointer;margin-top:14px}
 button.sec{background:#334155;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
 .bar{height:16px;background:#0b1220;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .4s}
@@ -82,8 +82,12 @@ pre{background:#0b1220;padding:14px;border-radius:12px;overflow:auto;color:#a5f3
 <button>Pelo nome dado na montagem, ex.: Cor("SensorCor")</button><button>Pelo número da porta</button><button>Não precisa chamar</button></div>
 <p class="mut">Acertos: <span id="acertos">0</span>/3</p>
 
+<h2 style="margin-top:28px">4️⃣ Entregue seu código rEduc</h2>
+<p>Cole/digite aqui o código <b>rEduc</b> completo do seu robô (seguir a linha + parar 10s no verde + parar no vermelho). Sem o código, a missão não finaliza.</p>
+<textarea id="codigoReduc" rows="12" placeholder="Ex.:&#10;DestravarMotor(&quot;MotorEsquerdo&quot;)&#10;DestravarMotor(&quot;MotorDireito&quot;)&#10;enquanto(verdadeiro) farei {&#10;    ...&#10;}" style="font-family:ui-monospace,Consolas,monospace"></textarea>
+<p class="mut"><span id="linhasCodigo">0</span> linhas · mínimo 5 linhas com código</p>
 <button id="btnFim" disabled>Finalizar missão 🏁</button>
-<p class="mut">Complete as 4 fases e acerte pelo menos 2 do quiz para finalizar.</p>
+<p class="mut">Complete as 4 fases, acerte pelo menos 2 do quiz e entregue o código rEduc para finalizar.</p>
 </div>
 
 <div class="card" id="cert">
@@ -123,12 +127,12 @@ enquanto(verdadeiro) farei {
 <script>
 const $=id=>document.getElementById(id);
 let aluno=JSON.parse(localStorage.getItem('sboticsAluno')||'null');
-let estado=JSON.parse(localStorage.getItem('sboticsEstado')||'{"fases":[false,false,false,false],"bonus":false,"quiz":[null,null,null],"fim":null}');
+let estado=JSON.parse(localStorage.getItem('sboticsEstado')||'{"fases":[false,false,false,false],"bonus":false,"quiz":[null,null,null],"codigo":"","fim":null}');
 function salvar(){localStorage.setItem('sboticsAluno',JSON.stringify(aluno));localStorage.setItem('sboticsEstado',JSON.stringify(estado));}
 function mostrarMissao(){$('cadastro').style.display='none';$('missao').style.display='block';
  $('quem').textContent=aluno.nome+(aluno.turma?' · '+aluno.turma:'');
  document.querySelectorAll('.chk').forEach((c,i)=>c.checked=!!estado.fases[i]);
- $('bonus').checked=!!estado.bonus;
+ $('bonus').checked=!!estado.bonus; $('codigoReduc').value=estado.codigo||'';
  document.querySelectorAll('.q').forEach((q,qi)=>{const sel=estado.quiz[qi];
    q.querySelectorAll('button').forEach((b,bi)=>{b.className=sel===bi?(bi==q.dataset.ok?'ok':'no'):'';});});
  atualizar(); if(estado.fim) mostrarCert();}
@@ -137,16 +141,18 @@ function atualizar(){const feitas=estado.fases.filter(Boolean).length;
  const pct=Math.round((feitas/4)*80+(acertos()/3)*20);
  $('prog').style.width=pct+'%';$('pct').textContent=pct;$('acertos').textContent=acertos();
  document.querySelectorAll('.fase').forEach((f,i)=>f.classList.toggle('done',!!estado.fases[i]));
- $('btnFim').disabled=!(feitas===4&&acertos()>=2); salvar();}
+ const linhas=(estado.codigo||'').split('\n').filter(l=>l.trim()).length; $('linhasCodigo').textContent=linhas;
+ $('btnFim').disabled=!(feitas===4&&acertos()>=2&&linhas>=5); salvar();}
 $('btnStart').onclick=()=>{const nome=$('nome').value.trim(),turma=$('turma').value;
  if(nome.length<3||!turma){$('msgCad').textContent='Preencha seu nome e selecione a turma para começar.';return;}
  aluno={nome,turma,escola:$('escola').value.trim(),inicio:new Date().toISOString()};salvar();mostrarMissao();};
 document.querySelectorAll('.chk').forEach((c,i)=>c.onchange=()=>{estado.fases[i]=c.checked;atualizar();});
 $('bonus').onchange=e=>{estado.bonus=e.target.checked;atualizar();};
+$('codigoReduc').oninput=e=>{estado.codigo=e.target.value;atualizar();};
 document.querySelectorAll('.q').forEach((q,qi)=>q.querySelectorAll('button').forEach((b,bi)=>b.onclick=()=>{estado.quiz[qi]=bi;mostrarMissao();}));
 function codigo(){const s=(aluno.nome+aluno.turma+estado.fim).split('').reduce((a,c)=>a+c.charCodeAt(0),0);
  return 'SBOT-'+s.toString(36).toUpperCase()+'-'+acertos()+'Q'+(estado.bonus?'-B':'');}
-function resultado(){return `🏆 Desafio sBotics concluído!\nAluno: ${aluno.nome}\nTurma: ${aluno.turma}${aluno.escola?'\nEscola/grupo: '+aluno.escola:''}\nFases: 4/4 · Quiz: ${acertos()}/3${estado.bonus?' · Bônus: sim':''}\nData: ${new Date(estado.fim).toLocaleString('pt-BR')}\nCódigo: ${codigo()}`;}
+function resultado(){return `🏆 Desafio sBotics concluído!\nAluno: ${aluno.nome}\nTurma: ${aluno.turma}${aluno.escola?'\nEscola/grupo: '+aluno.escola:''}\nFases: 4/4 · Quiz: ${acertos()}/3${estado.bonus?' · Bônus: sim':''}\nData: ${new Date(estado.fim).toLocaleString('pt-BR')}\nCódigo: ${codigo()}\n\n--- Código rEduc do aluno ---\n${estado.codigo}`;}
 function mostrarCert(){$('cert').style.display='block';
  $('certTxt').textContent=`Parabéns, ${aluno.nome} (${aluno.turma})! Você completou as 4 fases e acertou ${acertos()}/3 no quiz${estado.bonus?', com bônus':''}.`;
  $('codigo').textContent=codigo();$('cert').scrollIntoView({behavior:'smooth'});}

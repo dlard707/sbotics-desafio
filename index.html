@@ -98,31 +98,6 @@ pre{background:#0b1220;padding:14px;border-radius:12px;overflow:auto;color:#a5f3
 <p class="mut" id="msgCopiar"></p>
 </div>
 
-<div class="card"><h2>👩‍🏫 Para o professor</h2>
-<p class="mut">O cadastro e o progresso ficam salvos neste aparelho. Ao finalizar, o aluno gera um código de conclusão e envia o resultado (copiar/WhatsApp) — é assim que você sabe quem fez. Gabarito rEduc e checklist completos na atividade impressa.</p>
-<details><summary>Ver gabarito (lógica das marcas)</summary><pre>DestravarMotor("MotorEsquerdo")
-DestravarMotor("MotorDireito")
-enquanto(verdadeiro) farei {
-    se (Cor("SensorCor") == "VERMELHO") {
-        Motor("MotorEsquerdo", 0)
-        Motor("MotorDireito", 0)
-        EscreverLinha("Percurso concluído!")
-        // parada definitiva: sair do loop / travar motores
-    } senao se (Cor("SensorCor") == "VERDE") {
-        Motor("MotorEsquerdo", 0)
-        Motor("MotorDireito", 0)
-        LigarLed("Led", "VERDE")
-        Esperar(10000)   // 10 segundos parado
-        // avança um pouco para sair da marca e não parar de novo
-        Motor("MotorEsquerdo", 100)
-        Motor("MotorDireito", 100)
-        Esperar(500)
-    } senao {
-        // lógica de seguir a linha preta com os sensores
-    }
-    Esperar(100)
-}</pre><p class="mut">Ajuste nomes de comandos/cores à versão instalada (tabela em Componentes, na Wiki) e combine com a lógica seguidora de linha da Fase 2.</p></details>
-</div>
 </div>
 <script>
 const $=id=>document.getElementById(id);

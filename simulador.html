@@ -20,10 +20,14 @@ button,select,input[type=number]{font:inherit;color:var(--ink);background:var(--
 button{cursor:pointer}#run{background:var(--go);border-color:var(--go);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .b{border-radius:9px;padding:6px 8px;margin:6px 0;color:#fff;background:var(--mov)}
-.b.se{background:var(--se)}.b.esperar{background:var(--esp)}
+.b.se{background:var(--se)}.b.esperar{background:var(--esp)}.b.escrever{background:#0f766e}.b input[type=text]{width:min(180px,100%)}
+#msg{min-height:40px;margin-top:8px;padding:6px 10px;border:2px dashed #8793a8;border-radius:8px;font-size:18px;overflow-wrap:anywhere}
+#msg:empty::before{content:'Mensagens do robô aparecem aqui';opacity:.6;font-size:14px}
 .b select,.b input,.b button{background:#fff;color:#17233b;border:0}
 .b input{width:72px}
 .in{background:var(--card);color:var(--ink);border-radius:7px;padding:4px 8px;margin:4px 0 4px 10px;min-height:36px}
+.grip{display:inline-block;cursor:grab;touch-action:none;user-select:none;padding:2px 10px;font-size:20px}
+.mark{height:5px;border-radius:3px;background:#ffc928;margin:2px 0}
 pre{overflow:auto;background:#17233b;color:#d7e6ff;padding:10px;border-radius:8px;font-size:13px}
 </style>
 </head>
@@ -38,6 +42,7 @@ pre{overflow:auto;background:#17233b;color:#d7e6ff;padding:10px;border-radius:8p
 <button id="edit" aria-pressed="false">Editar pista</button>
 </div>
 <canvas id="cv" width="600" height="420" aria-label="Pista com o robô"></canvas>
+<div id="msg" role="status"></div>
 <div class="row" id="tools" hidden>
 <label>Desenhar <select id="tool"><option value="linha">Linha preta</option><option value="ret">Retângulo</option><option value="circ">Círculo</option><option value="verde">Marca verde</option><option value="verm">Chegada vermelha</option><option value="apaga">Borracha</option><option value="ini">Largada do robô (arraste para apontar)</option></select></label>
 <button id="blank">Pista em branco</button>
@@ -62,7 +67,8 @@ pre{overflow:auto;background:#17233b;color:#d7e6ff;padding:10px;border-radius:8p
 <h2>Programa em blocos</h2>
 <small>Tudo aqui dentro se repete para sempre.</small>
 <div id="prog"></div>
-<div class="row"><button id="demo">Carregar exemplo</button><button id="clear">Limpar blocos</button></div>
+<div class="row"><button id="demo">Carregar exemplo</button><button id="clear">Limpar blocos</button><button id="print">Salvar imagem dos blocos</button></div>
+<small id="aviso" role="status"></small><img id="shot" alt="Imagem dos blocos da solução" hidden style="max-width:100%">
 </section>
 <section><h2>Código rEduc</h2><pre id="code"></pre></section>
 </div>
@@ -104,7 +110,7 @@ function start(){
   bot=k==0?{x:300,y:350,a:Math.PI}:{x:520,y:210,a:Math.PI/2};
   if(k==0)bot.x=330;
   if(k==3)bot={...ini};
-  Object.assign(bot,{l:0,r:0,t:0,log:''});gen=null;
+  Object.assign(bot,{l:0,r:0,t:0,log:''});gen=null;$('msg').textContent='';
 }
 function sensors(){
   const n=+$('n').value,gap=+$('gap').value,f=+$('fw').value,c=Math.cos(bot.a),s=Math.sin(bot.a);
@@ -131,6 +137,8 @@ function* exec(list){
     if(b.t=='se'){
       const ok=cor(b.s)==b.c&&(!b.e||cor(b.s2)==b.c2);
       yield* exec(ok?b.a:b.b);
+    }else if(b.t=='escrever'){
+      if($('msg').textContent!==b.v)$('msg').textContent=b.v;
     }else if(b.t=='esperar'){
       for(let i=0;i<Math.min(b.v,10000)*.06;i++)yield;
     }else{
@@ -166,9 +174,12 @@ function frame(){if(running)step();draw();requestAnimationFrame(frame)}
 function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 function sel(opts,val,on){const s=el('select',{},...opts.map(o=>el('option',{value:o,textContent:o})));s.value=val;s.onchange=()=>{on(s.value);changed()};return s}
 function list(arr){
-  const box=el('div',{className:'in'});
+  const box=el('div',{className:'in'});box._arr=arr;
   arr.forEach((b,i)=>{
     const d=el('div',{className:'b '+b.t});
+    const grip=el('span',{className:'grip',textContent:'⠿',title:'Arrastar bloco'});
+    grip.onpointerdown=e=>drag(e,grip,d,arr,b);
+    d.append(grip);
     const del=el('button',{textContent:'✕',title:'Remover bloco',onclick(){arr.splice(i,1);changed(true)}});
     const up=el('button',{textContent:'↑',title:'Subir bloco',disabled:!i,onclick(){arr.splice(i-1,2,arr[i],arr[i-1]);changed(true)}});
     if(b.t=='se'){
@@ -178,22 +189,90 @@ function list(arr){
       d.append(' ',el('button',{textContent:b.e?'tirar "e"':'+ "e"',onclick(){b.e=!b.e;changed(true)}}),' ',up,' ',del,list(b.a),'senão',list(b.b));
     }else{
       d.append(b.t+' ');
-      if(b.t!='parar'){const n=el('input',{type:'number',value:b.v,step:10});n.oninput=()=>{b.v=+n.value;changed()};d.append(n,b.t=='esperar'?' ms ':' ')}
+      if(b.t=='escrever'){
+        const n=el('input',{type:'text',value:b.v,maxLength:80,placeholder:'Sua mensagem'});n.setAttribute('aria-label','Mensagem');
+        n.oninput=()=>{b.v=n.value;changed()};d.append(n,' ');
+      }else if(b.t!='parar'){const n=el('input',{type:'number',value:b.v,step:10});n.oninput=()=>{b.v=+n.value;changed()};d.append(n,b.t=='esperar'?' ms ':' ')}
       d.append(up,' ',del);
     }
     box.append(d);
   });
-  const add=sel(['+ adicionar bloco','se / senão','frente','tras','direita','esquerda','parar','esperar'],'+ adicionar bloco',()=>{});
-  add.onchange=()=>{const v=add.value;arr.push(v=='se / senão'?se(1,'PRETO',[],[]):mv(v,v=='esperar'?500:100));changed(true)};
+  const add=sel(['+ adicionar bloco','se / senão','frente','tras','direita','esquerda','parar','esperar','escrever'],'+ adicionar bloco',()=>{});
+  add.onchange=()=>{const v=add.value;arr.push(v=='se / senão'?se(1,'PRETO',[],[]):mv(v,v=='escrever'?'Olá!':v=='esperar'?500:100));changed(true)};
   box.append(add);return box;
 }
+function drag(e,grip,d,from,b){
+  if(e.button)return;
+  e.preventDefault();grip.setPointerCapture(e.pointerId);
+  const mark=el('div',{className:'mark'});let box=null,at=0;
+  d.style.opacity=.4;
+  grip.onpointermove=ev=>{
+    if(ev.clientY<60)scrollBy(0,-12);else if(ev.clientY>innerHeight-60)scrollBy(0,12);
+    const hit=document.elementFromPoint(ev.clientX,ev.clientY);
+    box=hit&&hit.closest('#prog .in');
+    mark.remove();
+    if(!box||d.contains(box)){box=null;return}
+    const kids=[...box.children].filter(c=>c.classList.contains('b'));
+    at=kids.findIndex(c=>{const r=c.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
+    if(at<0)at=kids.length;
+    box.insertBefore(mark,kids[at]||box.lastChild);
+  };
+  const end=ev=>{
+    grip.onpointermove=grip.onpointerup=grip.onpointercancel=null;
+    mark.remove();d.style.opacity='';
+    if(ev.type!='pointerup'||!box)return;
+    const to=box._arr,old=from.indexOf(b);
+    from.splice(old,1);
+    if(to===from&&at>old)at--;
+    to.splice(at,0,b);changed(true);
+  };
+  grip.onpointerup=grip.onpointercancel=end;
+}
+function blocksImage(){
+  const rows=[];
+  (function walk(arr,n){arr.forEach(b=>{
+    if(b.t=='se'){
+      rows.push([n,`se cor(${b.s}) == ${b.c}`+(b.e?` e cor(${b.s2}) == ${b.c2}`:''),'#b25e00']);
+      walk(b.a,n+1);rows.push([n,'senão','#b25e00']);walk(b.b,n+1);
+    }else{
+      const t=b.t=='parar'?'parar':b.t=='escrever'?`escrever "${b.v}"`:b.t=='esperar'?`esperar ${b.v} ms`:`${b.t} ${b.v}`;
+      rows.push([n,t,b.t=='esperar'?'#6b4bc4':b.t=='escrever'?'#0f766e':'#1f6fd6']);
+    }
+  })})(prog,0);
+  const c=document.createElement('canvas'),x=c.getContext('2d'),font='bold 20px sans-serif';
+  x.font=font;
+  c.width=Math.ceil(Math.max(520,...rows.map(r=>60+r[0]*32+x.measureText(r[1]).width+32)));
+  c.height=110+rows.length*48;
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#17233b';x.font='bold 24px sans-serif';x.fillText('Solução em blocos',24,40);
+  x.font='16px sans-serif';x.fillText(`Sensores: ${$('n').value}. Tudo se repete para sempre.`,24,70);
+  x.font=font;x.textBaseline='middle';
+  rows.forEach(([n,t,cor],i)=>{
+    const l=24+n*32,y=92+i*48;
+    x.fillStyle='#b25e00';for(let k=0;k<n;k++)x.fillRect(24+k*32,y-6,8,48);
+    x.fillStyle=cor;x.beginPath();x.roundRect(l,y,x.measureText(t).width+36,42,10);x.fill();
+    x.fillStyle='#fff';x.fillText(t,l+18,y+22);
+  });
+  return c;
+}
+$('print').onclick=async()=>{
+  const c=blocksImage(),shot=$('shot');
+  shot.src=c.toDataURL();shot.hidden=false;
+  $('aviso').textContent='';
+  try{
+    const dl=await window.claude?.use('downloads');
+    if(!dl)throw 0;
+    const data=await new Promise(r=>c.toBlob(r,'image/png'));
+    await dl.save({filename:'solucao-blocos.png',data});
+  }catch(e){$('aviso').textContent='Se o download não começou, salve a imagem abaixo (toque longo ou botão direito).'}
+};
 function code(arr,p){
   return arr.map(b=>{
     if(b.t=='se'){
       const c=`cor(${b.s}) == "${b.c}"`+(b.e?` e cor(${b.s2}) == "${b.c2}"`:'');
       return `${p}se (${c}) entao {\n${code(b.a,p+'  ')}${p}}`+(b.b.length?` senao {\n${code(b.b,p+'  ')}${p}}`:'')+'\n';
     }
-    return `${p}${b.t}(${b.t=='parar'?'':b.v})\n`;
+    return `${p}${b.t}(${b.t=='parar'?'':b.t=='escrever'?JSON.stringify(b.v):b.v})\n`;
   }).join('');
 }
 function changed(redraw){

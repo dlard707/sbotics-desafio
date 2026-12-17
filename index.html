@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Desafio sBotics — Missão: Entrega no Ponto Verde</title>
-<meta name="description" content="Atividade interativa nível iniciante de sBotics: monte, programe e complete as 4 fases da missão.">
+<meta name="description" content="Atividade interativa nível iniciante de sBotics: monte, programe e entregue seu código rEduc.">
 <meta property="og:title" content="Desafio sBotics — Entrega no Ponto Verde">
 <meta property="og:description" content="Missão robótica nível iniciante: motores, sensor de cor, decisão, LED e buzzer.">
 <style>
@@ -42,52 +42,18 @@ pre{background:#0b1220;padding:14px;border-radius:12px;overflow:auto;color:#a5f3
 <label>Seu nome completo</label><input id="nome" placeholder="Ex.: Maria Silva" autocomplete="name">
 <label>Turma</label>
 <select id="turma"><option value="">Selecione…</option><option>CT1</option><option>CT2</option><option>CY2</option><option>CK1</option><option>Outra</option></select>
-<label>Escola / grupo (opcional)</label><input id="escola" placeholder="Ex.: Ctrl+Play Mogi">
+<label>Escola</label><input id="escola" placeholder="Ex.: Ctrl+Play Mogi">
 <button id="btnStart">Começar a missão 🚀</button>
 <p class="mut" id="msgCad"></p>
 </div>
 
 <div class="card" id="missao" style="display:none">
-<h2>2️⃣ A missão — <span id="quem"></span></h2>
-<div class="bar"><i id="prog"></i></div><p class="mut"><span id="pct">0</span>% concluído</p>
-
-<h3>🔧 Montagem (Oficina de Robôs)</h3>
-<p>Monte: controlador + 2 servomotores com rodas (<code>MotorEsquerdo</code>, <code>MotorDireito</code>) + sensor de cor na frente apontando para o chão (<code>SensorCor</code>) + LED (<code>Led</code>) + buzzer (<code>Buzzer</code>). Confira os nomes no painel <b>Robôs</b>: o código chama cada componente <b>pelo nome</b>.</p>
-
-<div class="fase" data-f="1"><h3>Fase 1 — Desenhar o percurso ✏️</h3>
-<p>Desenhe/monte o percurso da imagem: linha preta fechada, marca verde à esquerda e marca vermelha embaixo, com o robô na posição inicial à direita. No simulador, use o editor de pista; no sBotics, monte a arena equivalente.</p>
-<label><input type="checkbox" class="chk"> Fiz a Fase 1: desenhei o percurso com as marcas verde e vermelha</label></div>
-
-<div class="fase" data-f="2"><h3>Fase 2 — Seguir a linha 🛤️</h3>
-<p>Programe o robô para seguir a linha preta usando os sensores de cor: se o sensor sair da linha, corrija virando para o lado certo. Lembre: <b>todo motor inicia travado</b> — destrave antes de mover! Use <code>enquanto(verdadeiro)</code> com <code>Esperar(100)</code>.</p>
-<label><input type="checkbox" class="chk"> Fiz a Fase 2: o robô segue a linha preta sem sair do percurso</label></div>
-
-<div class="fase" data-f="3"><h3>Fase 3 — Parada de 10 segundos no verde 🟢⏱️</h3>
-<p>Ao detectar a marca <b>verde</b>, pare os motores, espere <b>10 segundos</b> (acenda o LED verde durante a parada) e depois <b>continue</b> seguindo a linha. Cuidado para não parar de novo na mesma marca ao retomar.</p>
-<label><input type="checkbox" class="chk"> Fiz a Fase 3: parou 10 segundos no verde e continuou</label></div>
-
-<div class="fase" data-f="4"><h3>Fase 4 — Parada definitiva no vermelho 🔴🏁</h3>
-<p>Ao detectar a marca <b>vermelha</b>, pare <b>definitivamente</b>: motores em 0, LED vermelho/buzzer de chegada e <code>EscreverLinha("Percurso concluído!")</code>. O robô não pode retomar depois do vermelho.</p>
-<label><input type="checkbox" class="chk"> Fiz a Fase 4: parou definitivamente no vermelho</label></div>
-
-<h3>⭐ Bônus (opcional)</h3>
-<label style="display:flex;gap:10px;font-weight:500"><input type="checkbox" id="bonus" style="width:22px;height:22px;accent-color:var(--acc)"> Fiz um bônus: cronômetro da parada no verde, Caneta 3D desenhando o caminho ou volta completa sem sair da linha</label>
-
-<h2 style="margin-top:28px">3️⃣ Quiz rápido</h2>
-<div class="q" data-ok="1"><p><b>Q1.</b> Por que o robô não anda se esquecermos um comando no início?</p>
-<button>Porque a câmera está longe</button><button>Porque todo motor inicia travado — precisa destravar</button><button>Porque o sensor está desligado</button></div>
-<div class="q" data-ok="2"><p><b>Q2.</b> Na marca verde, o robô deve:</p>
-<button>Parar definitivamente</button><button>Ignorar e seguir direto</button><button>Parar 10 segundos e continuar</button></div>
-<div class="q" data-ok="0"><p><b>Q3.</b> Como o código chama o sensor de cor?</p>
-<button>Pelo nome dado na montagem, ex.: Cor("SensorCor")</button><button>Pelo número da porta</button><button>Não precisa chamar</button></div>
-<p class="mut">Acertos: <span id="acertos">0</span>/3</p>
-
-<h2 style="margin-top:28px">4️⃣ Entregue seu código rEduc</h2>
-<p>Cole/digite aqui o código <b>rEduc</b> completo do seu robô (seguir a linha + parar 10s no verde + parar no vermelho). Sem o código, a missão não finaliza.</p>
-<textarea id="codigoReduc" rows="12" placeholder="Ex.:&#10;DestravarMotor(&quot;MotorEsquerdo&quot;)&#10;DestravarMotor(&quot;MotorDireito&quot;)&#10;enquanto(verdadeiro) farei {&#10;    ...&#10;}" style="font-family:ui-monospace,Consolas,monospace"></textarea>
+<h2>2️⃣ Entregue seu código rEduc</h2>
+<p>Olá, <span id="quem"></span>! Cole/digite aqui o código <b>rEduc</b> completo do seu robô (seguir a linha + parar 10s no verde + parar definitivamente no vermelho). Sem o código, a entrega não finaliza.</p>
+<textarea id="codigoReduc" rows="14" placeholder="Ex.:&#10;DestravarMotor(&quot;MotorEsquerdo&quot;)&#10;DestravarMotor(&quot;MotorDireito&quot;)&#10;enquanto(verdadeiro) farei {&#10;    ...&#10;}" style="font-family:ui-monospace,Consolas,monospace"></textarea>
 <p class="mut"><span id="linhasCodigo">0</span> linhas · mínimo 5 linhas com código</p>
-<button id="btnFim" disabled>Finalizar missão 🏁</button>
-<p class="mut">Complete as 4 fases, acerte pelo menos 2 do quiz e entregue o código rEduc para finalizar.</p>
+<button id="btnFim" disabled>Enviar código 🏁</button>
+<p class="mut">Preencha o cadastro (nome, turma e escola) e entregue o código rEduc para finalizar.</p>
 </div>
 
 <div class="card" id="cert">
@@ -107,39 +73,29 @@ async function enviarSupabase(){
  try{
   const r=await fetch(SUPABASE_URL+'/rest/v1/entregas',{method:'POST',
    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
-   body:JSON.stringify({nome:aluno.nome,turma:aluno.turma,escola:aluno.escola||null,fases:4,quiz:acertos(),bonus:!!estado.bonus,codigo_conclusao:codigo(),codigo_reduc:estado.codigo})});
+   body:JSON.stringify({nome:aluno.nome,turma:aluno.turma,escola:aluno.escola||null,fases:0,quiz:0,bonus:false,codigo_conclusao:codigo(),codigo_reduc:estado.codigo})});
   return r.ok;
  }catch(e){return false;}
 }
 let aluno=JSON.parse(localStorage.getItem('sboticsAluno')||'null');
-let estado=JSON.parse(localStorage.getItem('sboticsEstado')||'{"fases":[false,false,false,false],"bonus":false,"quiz":[null,null,null],"codigo":"","fim":null}');
+let estado=JSON.parse(localStorage.getItem('sboticsEstado')||'{"codigo":"","fim":null}');
 function salvar(){localStorage.setItem('sboticsAluno',JSON.stringify(aluno));localStorage.setItem('sboticsEstado',JSON.stringify(estado));}
 function mostrarMissao(){$('cadastro').style.display='none';$('missao').style.display='block';
  $('quem').textContent=aluno.nome+(aluno.turma?' · '+aluno.turma:'');
- document.querySelectorAll('.chk').forEach((c,i)=>c.checked=!!estado.fases[i]);
- $('bonus').checked=!!estado.bonus; $('codigoReduc').value=estado.codigo||'';
- document.querySelectorAll('.q').forEach((q,qi)=>{const sel=estado.quiz[qi];
-   q.querySelectorAll('button').forEach((b,bi)=>{b.className=sel===bi?(bi==q.dataset.ok?'ok':'no'):'';});});
+ $('codigoReduc').value=estado.codigo||'';
  atualizar(); if(estado.fim) mostrarCert();}
-function acertos(){let n=0;document.querySelectorAll('.q').forEach((q,i)=>{if(estado.quiz[i]==q.dataset.ok)n++;});return n;}
-function atualizar(){const feitas=estado.fases.filter(Boolean).length;
- const pct=Math.round((feitas/4)*80+(acertos()/3)*20);
- $('prog').style.width=pct+'%';$('pct').textContent=pct;$('acertos').textContent=acertos();
- document.querySelectorAll('.fase').forEach((f,i)=>f.classList.toggle('done',!!estado.fases[i]));
+function atualizar(){
  const linhas=(estado.codigo||'').split('\n').filter(l=>l.trim()).length; $('linhasCodigo').textContent=linhas;
- $('btnFim').disabled=!(feitas===4&&acertos()>=2&&linhas>=5); salvar();}
-$('btnStart').onclick=()=>{const nome=$('nome').value.trim(),turma=$('turma').value;
- if(nome.length<3||!turma){$('msgCad').textContent='Preencha seu nome e selecione a turma para começar.';return;}
- aluno={nome,turma,escola:$('escola').value.trim(),inicio:new Date().toISOString()};salvar();mostrarMissao();};
-document.querySelectorAll('.chk').forEach((c,i)=>c.onchange=()=>{estado.fases[i]=c.checked;atualizar();});
-$('bonus').onchange=e=>{estado.bonus=e.target.checked;atualizar();};
+ $('btnFim').disabled=!(linhas>=5); salvar();}
+$('btnStart').onclick=()=>{const nome=$('nome').value.trim(),turma=$('turma').value,escola=$('escola').value.trim();
+ if(nome.length<3||!turma||escola.length<2){$('msgCad').textContent='Preencha nome, turma e escola para começar.';return;}
+ aluno={nome,turma,escola,inicio:new Date().toISOString()};salvar();mostrarMissao();};
 $('codigoReduc').oninput=e=>{estado.codigo=e.target.value;atualizar();};
-document.querySelectorAll('.q').forEach((q,qi)=>q.querySelectorAll('button').forEach((b,bi)=>b.onclick=()=>{estado.quiz[qi]=bi;mostrarMissao();}));
 function codigo(){const s=(aluno.nome+aluno.turma+estado.fim).split('').reduce((a,c)=>a+c.charCodeAt(0),0);
- return 'SBOT-'+s.toString(36).toUpperCase()+'-'+acertos()+'Q'+(estado.bonus?'-B':'');}
-function resultado(){return `🏆 Desafio sBotics concluído!\nAluno: ${aluno.nome}\nTurma: ${aluno.turma}${aluno.escola?'\nEscola/grupo: '+aluno.escola:''}\nFases: 4/4 · Quiz: ${acertos()}/3${estado.bonus?' · Bônus: sim':''}\nData: ${new Date(estado.fim).toLocaleString('pt-BR')}\nCódigo: ${codigo()}\n\n--- Código rEduc do aluno ---\n${estado.codigo}`;}
+ return 'SBOT-'+s.toString(36).toUpperCase();}
+function resultado(){return `🏆 Desafio sBotics concluído!\nAluno: ${aluno.nome}\nTurma: ${aluno.turma}${aluno.escola?'\nEscola/grupo: '+aluno.escola:''}\nCódigo rEduc entregue\nData: ${new Date(estado.fim).toLocaleString('pt-BR')}\nCódigo: ${codigo()}\n\n--- Código rEduc do aluno ---\n${estado.codigo}`;}
 function mostrarCert(){$('cert').style.display='block';
- $('certTxt').textContent=`Parabéns, ${aluno.nome} (${aluno.turma})! Você completou as 4 fases e acertou ${acertos()}/3 no quiz${estado.bonus?', com bônus':''}.`;
+ $('certTxt').textContent=`Parabéns, ${aluno.nome} (${aluno.turma})! Seu código rEduc foi entregue.`;
  $('codigo').textContent=codigo();$('cert').scrollIntoView({behavior:'smooth'});}
 $('btnFim').onclick=async()=>{estado.fim=new Date().toISOString();salvar();$('btnFim').disabled=true;$('btnFim').textContent='Enviando ao professor…';const ok=await enviarSupabase();estado.enviadoSupabase=ok;salvar();mostrarCert();if(!ok)alert('Não consegui enviar automaticamente ao professor. Use o botão Copiar resultado e envie manualmente.');};
 $('btnCopiar').onclick=async()=>{try{await navigator.clipboard.writeText(resultado());$('msgCopiar').textContent='Resultado copiado! Cole e envie ao professor.';}catch(e){$('msgCopiar').textContent=resultado();}};
